@@ -16,7 +16,8 @@ $('f').onsubmit=async e=>{
  catch(err){msg('Chưa nhận được xác nhận từ hệ thống. Có thể dữ liệu đã được lưu. Vui lòng liên hệ 0934568699 để kiểm tra trước khi gửi lại.');}
  finally{$('send').disabled=false;$('send').textContent='ĐĂNG KÝ NGAY';}
 };
-let exitTimer=null, finished=false;
+let exitTimer=null, lastExit=0;
+const mobile=/Android|iPhone|iPad|iPod|Mobile|FBAN|FBAV/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function startExitCountdown(){
  let remaining=5;
  $('countdown').textContent='Trang tự thoát sau 5 giây.';
@@ -24,11 +25,16 @@ function startExitCountdown(){
  exitTimer=setInterval(()=>{remaining--; if(remaining<=0){finishRegistration();return;} $('countdown').textContent='Trang tự thoát sau '+remaining+' giây.';},1000);
 }
 function finishRegistration(){
- if(finished)return; finished=true; clearInterval(exitTimer);
- $('countdown').textContent='Nếu trang chưa tự đóng, vui lòng nhấn Quay lại hoặc đóng cửa sổ trình duyệt.';
+ clearInterval(exitTimer);
+ if(Date.now()-lastExit<400)return;
+ lastExit=Date.now();
+ $('countdown').textContent='Đăng ký đã hoàn tất. Nếu trang chưa thoát, vui lòng nhấn Quay lại trên điện thoại hoặc đóng cửa sổ trình duyệt.';
+ if(mobile && history.length>1){
+   try{history.back();return;}catch(e){}
+ }
  try{window.close();}catch(e){}
- if(history.length>1 && document.referrer){
-   try{const previous=new URL(document.referrer); if(previous.origin!==location.origin)history.back();}catch(e){}
+ if(!mobile && history.length>1){
+   try{history.back();}catch(e){}
  }
 }
 </script></body></html>
